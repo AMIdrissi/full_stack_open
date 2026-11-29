@@ -1,50 +1,50 @@
 import express from 'express';
 import Blog from '../models/blog.js';
-import User from '../models/user.js';
-import jwt from 'jsonwebtoken';
+import customMiddlewares from '../utils/middleware.js';
 
 const router = express.Router();
-
-const getAuthorizationFrom = request => {
-  const authorization = request.headers.authorization;
-  if (authorization && authorization.startsWith('Bearer')) {
-    return authorization.replace('Bearer ', '');
-  }
-  return null;
-};
 
 router.get('/', async (request, response) => {
   const blogs = await Blog.find({}).populate('user');
   response.json(blogs);
 });
 
-router.post('/', async (request, response) => {
-
-  const decodedToken = jwt.verify(getAuthorizationFrom(request), process.env.SECRET);
-
-  if (!decodedToken.id) {
-    return response.status(401).json({error, "Invalid token"})
-  }
+router.post('/', customMiddlewares.userExtractor, async (request, response) => {
+  const user = request.user;
 
   const blog = new Blog({ ...request.body, user: user.id });
-  const result = await blog.save();
+  const savedBlog = await blog.save();
 
-  user.blogs = user.blogs.concat(result.id);
+  user.blogs = user.blogs.concat(savedBlog.id);
   await user.save();
 
-  response.status(201).json(result);
+  response.status(201).json(savedBlog);
 });
 
-router.delete('/:id', async (request, response) => {
-  await Blog.findByIdAndDelete(request.params.id);
+router.delete(
+  '/:id',
+  customMiddlewares.userExtractor,
+  async (request, response) => {
+    const userIdentity = request.user;
 
-  response.status(204).end();
-});
+    const blogToDelete = await Blog.findById(request.params.id);
+    if (!blogToDelete) {
+      return response.status(404).json({ error: 'Blog not found' });
+    }
+
+    if (blogToDelete.user.toString() !== userIdentity.id.toString()) {
+      return response.status(401).json({ error: 'Unauthorized operation' });
+    }
+
+    await blogToDelete.deleteOne();
+
+    response.status(204).end();
+  },
+);
 
 router.put('/:id', async (request, response) => {
   const blog = await Blog.findById(request.params.id);
 
-  console.log(blog);
   if (blog === null) {
     response.status(404).json({ error: 'blog not found' });
   }

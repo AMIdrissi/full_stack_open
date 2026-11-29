@@ -4,13 +4,20 @@ GET http://localhost:3003/api/blogs HTTP/1.1
 
 POST http://localhost:3003/api/blogs HTTP/1.1
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6IkFNSWRyaXNzaSIsImlkIjoiNmIwOTlmMzIxMzNkZjc2MTIyZmFiNTE3IiwiaWF0IjoxNzk1OTg5NjY2fQ.HjE2FKUA-2VjNmA6X0FpdFC7Bp_ErBnIK0HsBqASR90
 
 {
-    "title": "blog With user",
-    "author": "Someone",
-    "url": "https://www.youtube.com/",
-    "likes": 1
+    "title": "How logged users can now create their own blog",
+    "author": "AMIdrissi",
+    "url": "https://www.megathread.org/",
+    "likes": 10
 }
+
+###
+
+DELETE http://localhost:3003/api/blogs/6b099f40133df76122fab518 HTTP/1.1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6IkFNSWRyaXNzaSIsImlkIjoiNmIwOTlmMzIxMzNkZjc2MTIyZmFiNTE3IiwiaWF0IjoxNzk1OTg5NjY2fQ.HjE2FKUA-2VjNmA6X0FpdFC7Bp_ErBnIK0HsBqASR90
+
 
 ###
 
@@ -29,5 +36,10 @@ GET http://localhost:3003/api/users HTTP/1.1
 
 ###
 
-POST http://localhost:3003/api/users HTTP/1.1
+POST http://localhost:3003/api/login HTTP/1.1
 Content-Type: application/json
+
+{
+    "username": "AMIdrissi",
+    "password": "untwistyourballs"
+}
